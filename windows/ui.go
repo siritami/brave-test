@@ -167,6 +167,10 @@ func (a *app) paint(dc uintptr, w, h int32) {
 	a.drawLogo(dc, L.logo)
 	drawText(dc, "TuiBrave", L.title, fontTitle, colText, dtLeft|dtVCenter|dtSingleLine|dtNoprefix)
 	drawText(dc, "On-device purchase proxy for Brave Origin", L.subtitle, fontSubtitle, colMuted, dtLeft|dtVCenter|dtSingleLine|dtNoprefix)
+	if appVersion != "" && appVersion != "dev" {
+		drawText(dc, appVersion, rect{L.title.right - dp(160), L.title.top, L.title.right, L.title.bottom},
+			fontSmall, colFaint, dtRight|dtVCenter|dtSingleLine|dtNoprefix)
+	}
 	a.drawCaptionGlyphs(dc, L)
 
 	a.drawSection(dc, L.purchase, "PURCHASE ID")

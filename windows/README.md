@@ -51,6 +51,10 @@ needed.
 `go/**`, on pull requests, and manually. It vets and builds `tuibrave.exe` with
 `CGO_ENABLED=0` and uploads it as the `tuibrave-windows-exe` artifact.
 
+The release workflow (`.github/workflows/release.yml`) builds the same exe with
+`-X main.appVersion=<tag>` and packs it as
+`TuiBrave-<version>-windows-amd64.zip`; the version is shown in the header.
+
 ## Build locally
 
 ```powershell

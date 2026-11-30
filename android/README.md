@@ -113,6 +113,27 @@ theme attributes (no hard-coded colours in the layout), so it follows the
 system Light/Dark setting, including a live switch while the app is open
 (AppCompat recreates the activity).
 
+## Release build
+
+`.github/workflows/release.yml` is triggered manually with a version such as
+`v1.0`. It sets `versionName`/`versionCode` from that input
+(`versionCode = major*10000 + minor*100 + patch`), builds
+`:app:assembleRelease`, zipaligns and signs the APK, and publishes it as
+`TuiBrave-<version>.apk` together with the Windows build.
+
+Signing uses these repository secrets when present:
+
+| Secret | Meaning |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | base64 of a `.jks`/`.keystore` file |
+| `ANDROID_KEYSTORE_PASSWORD` | store password |
+| `ANDROID_KEY_ALIAS` | key alias (default `tuibrave`) |
+| `ANDROID_KEY_PASSWORD` | key password (defaults to the store password) |
+
+Without `ANDROID_KEYSTORE_BASE64` the workflow generates a throwaway keystore,
+so every run gets a different signature and upgrading requires uninstalling the
+previous build.
+
 ## Reinstall
 
 Android deletes app-private files on uninstall. A fresh install therefore

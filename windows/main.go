@@ -20,6 +20,10 @@ var (
 	curArrow, curIBeam, curHand uintptr
 )
 
+// appVersion is injected by the release workflow via
+// -ldflags "-X main.appVersion=v1.0"; local builds keep "dev".
+var appVersion = "dev"
+
 // reportCrash persists a panic (the GUI binary has no console) and tells the
 // user where to find it.
 func reportCrash(v any, stack []byte) {

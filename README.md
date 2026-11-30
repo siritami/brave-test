@@ -26,8 +26,11 @@ windows/       Windows desktop app (system proxy, per-user Root store)
   debug-signed APK (artifact `brave-origin-proxy-debug-apk`).
 - `.github/workflows/windows-build.yml` — builds `tuibrave.exe`
   (artifact `tuibrave-windows-exe`).
+- `.github/workflows/release.yml` — manual, takes a version (`v1.0`), builds the
+  Android release APK and the Windows exe, and publishes both on a GitHub
+  Release tagged with that version.
 
-Both workflows also trigger when `go/**` changes.
+Both dev workflows also trigger when `go/**` changes.
 
 ## Use (both platforms)
 
