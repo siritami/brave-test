@@ -98,7 +98,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
 
-        binding.orderIdInput.setText(prefs.getString(KEY_ORDER_ID, ""))
+        val savedOrderId = prefs.getString(KEY_ORDER_ID, null)
+        binding.orderIdInput.setText(if (savedOrderId.isNullOrBlank()) DEFAULT_ORDER_ID else savedOrderId)
         binding.orderIdInput.doAfterTextChanged {
             binding.orderIdLayout.error = null
             prefs.edit().putString(KEY_ORDER_ID, it?.toString()?.trim().orEmpty()).apply()
@@ -308,6 +309,7 @@ class MainActivity : AppCompatActivity() {
     private companion object {
         const val PREFS = "proxy"
         const val KEY_ORDER_ID = "order_id"
+        const val DEFAULT_ORDER_ID = "TuiBrave-123"
         val ORDER_ID = Regex("^[A-Za-z0-9._~-]+$")
     }
 }

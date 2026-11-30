@@ -4,11 +4,11 @@
     <string name="subtitle">On-device purchase proxy for Brave Origin on Android.</string>
 
     <string name="order_id_label">Purchase ID</string>
-    <string name="order_id_hint">restore-123</string>
-    <string name="order_id_helper">Letters, digits, . _ ~ - only. Use the same ID inside Brave.</string>
+    <string name="order_id_helper">Letters, digits, . _ ~ - only. In Brave: Settings → General → Brave Origin, enter the same ID.</string>
     <string name="order_id_error">Enter a valid purchase ID.</string>
 
     <string name="vpn_title">Android VPN</string>
+    <string name="vpn_hint">To turn the VPN on, open Brave → Settings → General → Brave Origin and enter the same Purchase ID (default TuiBrave-123).</string>
     <string name="status_off">Off</string>
     <string name="status_starting">Starting…</string>
     <string name="status_on">On — SOCKS5 %1$s</string>

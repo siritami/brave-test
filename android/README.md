@@ -77,15 +77,18 @@ The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Use
 
-1. Enter a purchase ID (letters, digits, `. _ ~ -`). Use the same ID inside
-   Brave.
-2. Tap **Install certificate**. Android's certificate installer opens; confirm
+1. Tap **Install certificate**. Android's certificate installer opens; confirm
    the CA. If the installer cannot be launched, the app falls back to
    `ACTION_CREATE_DOCUMENT`, saves `brave-origin-ca.crt` where you choose, and
    shows the manual steps:
    **Settings → Security → Encryption & credentials → Install a certificate →
    CA certificate**.
-3. Turn on **Android VPN** and accept the system prompt.
+2. Turn on **Android VPN** and accept the system prompt.
+3. Only now, with the CA trusted and the VPN on, open Brave →
+   **Settings → General → Brave Origin** and enter the same Purchase ID
+   (letters, digits, `. _ ~ -`; the field in the app defaults to `TuiBrave-123`).
+   The app and Brave must use the identical ID — Brave's requests are answered
+   by the proxy, so entering the ID before the VPN is up does nothing.
 4. Open `https://account.brave.com/?intent=recover&product=origin` in Brave and
    tap **Restore**. The proxy log should show the synthetic order, receipt, and
    credential responses.
