@@ -59,6 +59,8 @@ var (
 	pGetCursorPos       = user32.NewProc("GetCursorPos")
 	pScreenToClient     = user32.NewProc("ScreenToClient")
 	pSendMessage        = user32.NewProc("SendMessageW")
+	pGetWindowRect      = user32.NewProc("GetWindowRect")
+	pSystemParameters   = user32.NewProc("SystemParametersInfoW")
 
 	pCreateCompatibleDC     = gdi32.NewProc("CreateCompatibleDC")
 	pCreateCompatibleBitmap = gdi32.NewProc("CreateCompatibleBitmap")
@@ -75,6 +77,9 @@ var (
 	pRestoreDC              = gdi32.NewProc("RestoreDC")
 	pIntersectClipRect      = gdi32.NewProc("IntersectClipRect")
 	pGetDeviceCaps          = gdi32.NewProc("GetDeviceCaps")
+	pCreatePen              = gdi32.NewProc("CreatePen")
+	pMoveToEx               = gdi32.NewProc("MoveToEx")
+	pLineTo                 = gdi32.NewProc("LineTo")
 
 	pGlobalLock   = kernel32.NewProc("GlobalLock")
 	pGlobalUnlock = kernel32.NewProc("GlobalUnlock")
@@ -120,25 +125,27 @@ const (
 	csHRedraw = 0x0002
 	csVRedraw = 0x0001
 
-	wmDestroy       = 0x0002
-	wmSize          = 0x0005
-	wmSetFocus      = 0x0007
-	wmKillFocus     = 0x0008
-	wmPaint         = 0x000F
-	wmClose         = 0x0010
-	wmEraseBkgnd    = 0x0014
-	wmGetMinMaxInfo = 0x0024
-	wmKeyDown       = 0x0100
-	wmChar          = 0x0102
-	wmTimer         = 0x0113
-	wmMouseMove     = 0x0200
-	wmLButtonDown   = 0x0201
-	wmLButtonUp     = 0x0202
-	wmLButtonDblClk = 0x0203
-	wmMouseWheel    = 0x020A
-	wmMouseLeave    = 0x02A3
-	wmDpiChanged    = 0x02E0
-	wmNcHitTest     = 0x0084
+	wmDestroy         = 0x0002
+	wmMove            = 0x0003
+	wmSize            = 0x0005
+	wmSetFocus        = 0x0007
+	wmKillFocus       = 0x0008
+	wmPaint           = 0x000F
+	wmClose           = 0x0010
+	wmEraseBkgnd      = 0x0014
+	wmGetMinMaxInfo   = 0x0024
+	wmKeyDown         = 0x0100
+	wmChar            = 0x0102
+	wmTimer           = 0x0113
+	wmMouseMove       = 0x0200
+	wmLButtonDown     = 0x0201
+	wmLButtonUp       = 0x0202
+	wmLButtonDblClk   = 0x0203
+	wmMouseWheel      = 0x020A
+	wmMouseLeave      = 0x02A3
+	wmDpiChanged      = 0x02E0
+	wmNcHitTest       = 0x0084
+	wmNcLButtonDblClk = 0x00A3
 
 	htClient      = 1
 	htCaption     = 2
@@ -153,7 +160,10 @@ const (
 
 	swShow      = 5
 	swMinimize  = 6
+	swRestore   = 9
 	swpNoZOrder = 0x0004
+
+	spiGetWorkArea = 0x0030
 
 	smCXScreen = 0
 	smCYScreen = 1
@@ -382,4 +392,16 @@ func getDpi(hwnd uintptr) int32 {
 		}
 	}
 	return 96
+}
+
+// workArea returns the primary monitor's usable rectangle (taskbar excluded).
+func workArea() rect {
+	var r rect
+	pSystemParameters.Call(spiGetWorkArea, 0, uintptr(unsafe.Pointer(&r)), 0)
+	if r.right <= r.left || r.bottom <= r.top {
+		sw, _, _ := pGetSystemMetrics.Call(smCXScreen)
+		sh, _, _ := pGetSystemMetrics.Call(smCYScreen)
+		return rect{0, 0, int32(sw), int32(sh)}
+	}
+	return r
 }

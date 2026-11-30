@@ -35,8 +35,11 @@ registers on amd64, which `syscall.SyscallN` cannot set.
 ```powershell
 cd windows
 go vet ./...
-go build -o tuibrave.exe .
+go build -ldflags "-H=windowsgui -s -w" -o tuibrave.exe .
 ```
+
+`-H=windowsgui` marks the binary as a GUI app, so no console window opens
+alongside the UI. `build.bat` runs the same command.
 
 Requires Go 1.26+. The `go.mod` points at the shared core through
 `replace brave-origin-proxy => ../go`.

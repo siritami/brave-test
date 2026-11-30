@@ -137,6 +137,29 @@ func fillRectColor(dc uintptr, r rect, color uint32) {
 	pDeleteObject.Call(br)
 }
 
+// drawLine strokes a single straight segment with a solid pen.
+func drawLine(dc uintptr, x1, y1, x2, y2, width int32, color uint32) {
+	if width < 1 {
+		width = 1
+	}
+	pen, _, _ := pCreatePen.Call(0, uintptr(width), colorRef(color))
+	if pen == 0 {
+		return
+	}
+	old, _, _ := pSelectObject.Call(dc, pen)
+	pMoveToEx.Call(dc, uintptr(x1), uintptr(y1), 0)
+	pLineTo.Call(dc, uintptr(x2), uintptr(y2))
+	pSelectObject.Call(dc, old)
+	pDeleteObject.Call(pen)
+}
+
+func drawRectOutline(dc uintptr, r rect, width int32, color uint32) {
+	drawLine(dc, r.left, r.top, r.right, r.top, width, color)
+	drawLine(dc, r.right, r.top, r.right, r.bottom, width, color)
+	drawLine(dc, r.right, r.bottom, r.left, r.bottom, width, color)
+	drawLine(dc, r.left, r.bottom, r.left, r.top, width, color)
+}
+
 func inset(r rect, dx, dy int32) rect {
 	return rect{r.left + dx, r.top + dy, r.right - dx, r.bottom - dy}
 }

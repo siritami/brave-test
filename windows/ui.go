@@ -15,12 +15,18 @@ const (
 	hitRemove
 	hitLog
 	hitTitle
+	hitMin
+	hitMax
+	hitClose
 )
 
 type layout struct {
 	logo     rect
 	title    rect
 	subtitle rect
+	minBtn   rect
+	maxBtn   rect
+	closeBtn rect
 	purchase rect
 	edit     rect
 	proxy    rect
@@ -36,31 +42,39 @@ func computeLayout(w, h int32) layout {
 	m := dp(22)
 	cardW := w - 2*m
 	x := m
-	y := dp(76)
+	y := dp(70)
 
 	var L layout
-	L.logo = rect{m, dp(14), m + dp(44), dp(58)}
-	L.title = rect{L.logo.right + dp(14), dp(10), w - m, dp(40)}
-	L.subtitle = rect{L.logo.right + dp(14), dp(40), w - m, dp(60)}
+	L.logo = rect{m, dp(12), m + dp(44), dp(56)}
+	L.title = rect{L.logo.right + dp(14), dp(8), w - m - dp(150), dp(36)}
+	L.subtitle = rect{L.logo.right + dp(14), dp(36), w - m - dp(150), dp(56)}
 
-	L.purchase = rect{x, y, x + cardW, y + dp(118)}
-	y = L.purchase.bottom + dp(14)
-	L.proxy = rect{x, y, x + cardW, y + dp(140)}
-	y = L.proxy.bottom + dp(14)
-	L.cert = rect{x, y, x + cardW, y + dp(176)}
-	y = L.cert.bottom + dp(14)
-	logBottom := h - dp(22)
+	btnW, btnH := dp(44), dp(30)
+	bx := w - m - btnW
+	L.closeBtn = rect{bx, dp(8), bx + btnW, dp(8) + btnH}
+	bx -= btnW
+	L.maxBtn = rect{bx, dp(8), bx + btnW, dp(8) + btnH}
+	bx -= btnW
+	L.minBtn = rect{bx, dp(8), bx + btnW, dp(8) + btnH}
+
+	L.purchase = rect{x, y, x + cardW, y + dp(112)}
+	y = L.purchase.bottom + dp(12)
+	L.proxy = rect{x, y, x + cardW, y + dp(132)}
+	y = L.proxy.bottom + dp(12)
+	L.cert = rect{x, y, x + cardW, y + dp(168)}
+	y = L.cert.bottom + dp(12)
+	logBottom := h - dp(18)
 	if logBottom < y+dp(90) {
 		logBottom = y + dp(90)
 	}
 	L.logCard = rect{x, y, x + cardW, logBottom}
 
-	L.edit = rect{L.purchase.left + dp(16), L.purchase.top + dp(40), L.purchase.right - dp(16), L.purchase.top + dp(78)}
-	L.sw = rect{L.proxy.right - dp(16) - dp(46), L.proxy.top + dp(12), L.proxy.right - dp(16), L.proxy.top + dp(38)}
-	btnTop := L.cert.bottom - dp(16) - dp(34)
-	L.install = rect{L.cert.left + dp(16), btnTop, L.cert.left + dp(16) + dp(150), btnTop + dp(34)}
-	L.remove = rect{L.install.right + dp(10), btnTop, L.install.right + dp(10) + dp(176), btnTop + dp(34)}
-	L.logView = rect{L.logCard.left + dp(12), L.logCard.top + dp(34), L.logCard.right - dp(12), L.logCard.bottom - dp(12)}
+	L.edit = rect{L.purchase.left + dp(16), L.purchase.top + dp(38), L.purchase.right - dp(16), L.purchase.top + dp(74)}
+	L.sw = rect{L.proxy.right - dp(16) - dp(46), L.proxy.top + dp(10), L.proxy.right - dp(16), L.proxy.top + dp(36)}
+	btnTop := L.cert.bottom - dp(14) - dp(32)
+	L.install = rect{L.cert.left + dp(16), btnTop, L.cert.left + dp(16) + dp(150), btnTop + dp(32)}
+	L.remove = rect{L.install.right + dp(10), btnTop, L.install.right + dp(10) + dp(176), btnTop + dp(32)}
+	L.logView = rect{L.logCard.left + dp(12), L.logCard.top + dp(32), L.logCard.right - dp(12), L.logCard.bottom - dp(10)}
 	return L
 }
 
@@ -78,6 +92,12 @@ func (a *app) layout() layout {
 func (a *app) hitTest(x, y int32) int {
 	L := a.layout()
 	switch {
+	case L.closeBtn.contains(x, y):
+		return hitClose
+	case L.maxBtn.contains(x, y):
+		return hitMax
+	case L.minBtn.contains(x, y):
+		return hitMin
 	case L.edit.contains(x, y):
 		return hitEdit
 	case L.sw.contains(x, y):
@@ -88,7 +108,7 @@ func (a *app) hitTest(x, y int32) int {
 		return hitRemove
 	case L.logView.contains(x, y):
 		return hitLog
-	case y < dp(70):
+	case y < dp(64):
 		return hitTitle
 	}
 	return hitNone
@@ -137,6 +157,9 @@ func (a *app) paint(dc uintptr, w, h int32) {
 
 		a.drawButton(g, L.install, true)
 		a.drawButton(g, L.remove, false)
+		a.drawCaptionBg(g, L.minBtn, hitMin, false)
+		a.drawCaptionBg(g, L.maxBtn, hitMax, false)
+		a.drawCaptionBg(g, L.closeBtn, hitClose, true)
 		g.fillCircle(L.proxy.left+dp(22), L.proxy.top+dp(48), dp(4), a.statusColor())
 		g.destroy()
 	}
@@ -145,6 +168,7 @@ func (a *app) paint(dc uintptr, w, h int32) {
 	drawText(dc, "TB", L.logo, fontBadge, colBg, dtCenter|dtVCenter|dtSingleLine)
 	drawText(dc, "TuiBrave", L.title, fontTitle, colText, dtLeft|dtVCenter|dtSingleLine|dtNoprefix)
 	drawText(dc, "On-device purchase proxy for Brave Origin", L.subtitle, fontSubtitle, colMuted, dtLeft|dtVCenter|dtSingleLine|dtNoprefix)
+	a.drawCaptionGlyphs(dc, L)
 
 	a.drawSection(dc, L.purchase, "PURCHASE ID")
 	a.drawEdit(dc, L)
@@ -238,6 +262,54 @@ func (a *app) drawButton(g *gfx, r rect, primary bool) {
 		}
 	}
 	g.fillRoundBorder(r.left, r.top, r.width(), r.height(), dp(10), bg, border)
+}
+
+func (a *app) drawCaptionBg(g *gfx, r rect, id int, danger bool) {
+	if a.hover != id && a.pressed != id {
+		return
+	}
+	col := colBtnHover
+	if danger {
+		col = colDanger
+	} else if a.pressed == id {
+		col = colBorderHi
+	}
+	g.fillRound(r.left, r.top, r.width(), r.height(), dp(8), col)
+}
+
+func (a *app) drawCaptionGlyphs(dc uintptr, L layout) {
+	col := colMuted
+	if a.hover == hitMin || a.pressed == hitMin {
+		col = colText
+	}
+	cx := (L.minBtn.left + L.minBtn.right) / 2
+	cy := (L.minBtn.top + L.minBtn.bottom) / 2
+	drawLine(dc, cx-dp(5), cy, cx+dp(5), cy, dp(1), col)
+
+	col = colMuted
+	if a.hover == hitMax || a.pressed == hitMax {
+		col = colText
+	}
+	cx = (L.maxBtn.left + L.maxBtn.right) / 2
+	cy = (L.maxBtn.top + L.maxBtn.bottom) / 2
+	if a.maximized {
+		s := dp(9)
+		drawRectOutline(dc, rect{cx - s/2 + dp(2), cy - s/2 - dp(2), cx + s/2 + dp(2), cy + s/2 - dp(2)}, dp(1), col)
+		drawRectOutline(dc, rect{cx - s/2 - dp(2), cy - s/2 + dp(2), cx + s/2 - dp(2), cy + s/2 + dp(2)}, dp(1), col)
+	} else {
+		s := dp(10)
+		drawRectOutline(dc, rect{cx - s/2, cy - s/2, cx + s/2, cy + s/2}, dp(1), col)
+	}
+
+	col = colMuted
+	if a.hover == hitClose || a.pressed == hitClose {
+		col = colText
+	}
+	cx = (L.closeBtn.left + L.closeBtn.right) / 2
+	cy = (L.closeBtn.top + L.closeBtn.bottom) / 2
+	d := dp(5)
+	drawLine(dc, cx-d, cy-d, cx+d, cy+d, dp(1), col)
+	drawLine(dc, cx-d, cy+d, cx+d, cy-d, dp(1), col)
 }
 
 func (a *app) drawEdit(dc uintptr, L layout) {
@@ -419,7 +491,7 @@ func (a *app) onLButtonDown(x, y int32) {
 		a.caret = a.caretFromX(x)
 		a.caretOn = true
 		a.startCaretTimer()
-	case hitSwitch, hitInstall, hitRemove:
+	case hitSwitch, hitInstall, hitRemove, hitMin, hitMax, hitClose:
 		a.pressed = id
 		pSetCapture.Call(a.hwnd)
 	default:
@@ -443,6 +515,12 @@ func (a *app) onLButtonUp(x, y int32) {
 			a.installCert()
 		case hitRemove:
 			a.removeCert()
+		case hitMin:
+			pShowWindow.Call(a.hwnd, swMinimize)
+		case hitMax:
+			a.toggleMaximize()
+		case hitClose:
+			a.requestClose()
 		}
 	}
 	a.invalidate()

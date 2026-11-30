@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"unsafe"
 
 	core "brave-origin-proxy/mobile"
 )
@@ -62,6 +63,10 @@ type app struct {
 	settings settingsFile
 	baseDir  string
 	dataDir  string
+
+	maximized   bool
+	restoreRect rect
+	hasRestore  bool
 
 	pollTick int
 }
@@ -291,4 +296,35 @@ func (a *app) shutdown() {
 		a.eng = nil
 	}
 	a.restoreSystemProxy()
+}
+
+// toggleMaximize fills the work area (not the whole monitor, so the taskbar
+// stays visible) and restores the previous outer rectangle on the next click.
+func (a *app) toggleMaximize() {
+	if a.hwnd == 0 {
+		return
+	}
+	if a.maximized {
+		if a.hasRestore {
+			r := a.restoreRect
+			pSetWindowPos.Call(a.hwnd, 0, uintptr(r.left), uintptr(r.top), uintptr(r.width()), uintptr(r.height()), swpNoZOrder)
+		}
+		a.maximized = false
+	} else {
+		var r rect
+		pGetWindowRect.Call(a.hwnd, uintptr(unsafe.Pointer(&r)))
+		a.restoreRect = r
+		a.hasRestore = true
+		wa := workArea()
+		pSetWindowPos.Call(a.hwnd, 0, uintptr(wa.left), uintptr(wa.top), uintptr(wa.width()), uintptr(wa.height()), swpNoZOrder)
+		a.maximized = true
+	}
+	a.invalidate()
+}
+
+func (a *app) requestClose() {
+	a.shutdown()
+	if a.hwnd != 0 {
+		pDestroyWindow.Call(a.hwnd)
+	}
 }

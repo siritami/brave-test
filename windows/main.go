@@ -4,7 +4,12 @@ package main
 // title area, dark GDI+ rendering, no cgo.
 
 import (
+	"fmt"
+	"os"
+	"path/filepath"
 	"runtime"
+	"runtime/debug"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -15,7 +20,29 @@ var (
 	curArrow, curIBeam, curHand uintptr
 )
 
-func wndProc(hwnd uintptr, msg uint32, wp, lp uintptr) uintptr {
+// reportCrash persists a panic (the GUI binary has no console) and tells the
+// user where to find it.
+func reportCrash(v any, stack []byte) {
+	path := filepath.Join(os.TempDir(), "tuibrave-crash.log")
+	if cfg, err := os.UserConfigDir(); err == nil && cfg != "" {
+		path = filepath.Join(cfg, "TuiBrave", "crash.log")
+	}
+	_ = os.MkdirAll(filepath.Dir(path), 0o700)
+	if f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600); err == nil {
+		fmt.Fprintf(f, "--- %s ---\n%v\n%s\n", time.Now().Format(time.RFC3339), v, stack)
+		_ = f.Close()
+	}
+	messageBox(0, fmt.Sprintf("TuiBrave hit an unexpected error:\n\n%v\n\nDetails: %s", v, path),
+		"TuiBrave", mbOK|mbIconError|mbTopmost)
+}
+
+func wndProc(hwnd uintptr, msg uint32, wp, lp uintptr) (result uintptr) {
+	defer func() {
+		if r := recover(); r != nil {
+			result = 0
+			reportCrash(r, debug.Stack())
+		}
+	}()
 	a := gApp
 	if a == nil {
 		r, _, _ := pDefWindowProc.Call(hwnd, uintptr(msg), wp, lp)
@@ -50,14 +77,26 @@ func wndProc(hwnd uintptr, msg uint32, wp, lp uintptr) uintptr {
 		case bottomEdge:
 			return htBottom
 		}
-		if pc.y < dp(70) {
+		if pc.y < dp(64) {
+			L := computeLayout(rc.right, rc.bottom)
+			if L.minBtn.contains(pc.x, pc.y) || L.maxBtn.contains(pc.x, pc.y) || L.closeBtn.contains(pc.x, pc.y) {
+				return htClient
+			}
 			return htCaption
 		}
 		return htClient
 
+	case wmNcLButtonDblClk:
+		if wp == htCaption {
+			a.toggleMaximize()
+			return 0
+		}
+		r, _, _ := pDefWindowProc.Call(hwnd, uintptr(msg), wp, lp)
+		return r
+
 	case wmGetMinMaxInfo:
 		mmi := (*minMaxInfo)(uintptrToPointer(lp))
-		mmi.ptMinTrackSize = point{dp(880), dp(700)}
+		mmi.ptMinTrackSize = point{dp(800), dp(640)}
 		return 0
 
 	case wmEraseBkgnd:
@@ -81,6 +120,17 @@ func wndProc(hwnd uintptr, msg uint32, wp, lp uintptr) uintptr {
 
 	case wmSize:
 		a.invalidate()
+		return 0
+
+	case wmMove:
+		if a.maximized {
+			var r rect
+			pGetWindowRect.Call(hwnd, uintptr(unsafe.Pointer(&r)))
+			if r != workArea() {
+				a.maximized = false
+				a.invalidate()
+			}
+		}
 		return 0
 
 	case wmTimer:
@@ -156,8 +206,7 @@ func wndProc(hwnd uintptr, msg uint32, wp, lp uintptr) uintptr {
 		return 0
 
 	case wmClose:
-		a.shutdown()
-		pDestroyWindow.Call(hwnd)
+		a.requestClose()
 		return 0
 
 	case wmDestroy:
@@ -193,6 +242,11 @@ func systemDpi() int32 {
 
 func main() {
 	runtime.LockOSThread()
+	defer func() {
+		if r := recover(); r != nil {
+			reportCrash(r, debug.Stack())
+		}
+	}()
 
 	enableDpiAwareness()
 	if !initGDIPlus() {
@@ -223,13 +277,24 @@ func main() {
 		return
 	}
 
-	w, h := dp(980), dp(840)
-	sw, _, _ := pGetSystemMetrics.Call(smCXScreen)
-	sh, _, _ := pGetSystemMetrics.Call(smCYScreen)
-	x := (int32(sw) - w) / 2
-	y := (int32(sh) - h) / 2
-	if y < 0 {
-		y = 0
+	w, h := dp(900), dp(740)
+	wa := workArea()
+	if maxW := wa.width() - dp(40); w > maxW {
+		w = maxW
+	}
+	if maxH := wa.height() - dp(40); h > maxH {
+		h = maxH
+	}
+	if w < dp(800) {
+		w = dp(800)
+	}
+	if h < dp(640) {
+		h = dp(640)
+	}
+	x := wa.left + (wa.width()-w)/2
+	y := wa.top + (wa.height()-h)/2
+	if y < wa.top {
+		y = wa.top
 	}
 	hwnd, _, err := pCreateWindowEx.Call(
 		wsExAppWindow,

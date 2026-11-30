@@ -41,7 +41,8 @@ jobs:
         env:
           CGO_ENABLED: "0"
         run: |
-          go build -trimpath -ldflags "-s -w" -o tuibrave.exe .
+          # -H=windowsgui: no console window appears when the exe is launched.
+          go build -trimpath -ldflags "-H=windowsgui -s -w" -o tuibrave.exe .
           Get-Item tuibrave.exe | Format-List Name,Length
 
       - name: Upload TuiBrave.exe
