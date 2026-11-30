@@ -98,6 +98,36 @@ credential store. The name shown is the certificate's `CN`
 (`Brave Origin local proxy CA`) — the same name Android lists under
 **Trusted credentials → User**.
 
+Both the CA and the leaf certificate issued for the intercepted hosts are
+valid for ten years (the leaf never outlives the CA).
+
+## Reinstall and the saved CA copy
+
+Android deletes app-private files on uninstall, so a fresh install would
+otherwise generate a new CA and break the certificate you already trusted.
+
+On Android 10+ the app writes a copy of the CA (certificate + private key) to:
+
+```
+Download/BraveOriginProxy/brave-origin-proxy-ca.p12
+```
+
+The file is a PKCS#12 bundle with the fixed password
+`brave-origin-proxy-ca`. On the first launch after a reinstall the app imports
+it back into private storage and re-issues the leaf, so the CA that is already
+installed in **Trusted credentials → User** keeps working.
+
+Notes:
+
+- The saved copy contains the CA private key. It is a convenience copy, not a
+  security boundary. Delete it when you no longer need the proxy.
+- The app recreates the copy on launch if it is missing.
+- API 28 and older have no permission-free Downloads access; the saved copy is
+  not used there.
+- If you already trusted a CA from a build that did not create this copy, you
+  must install the CA once more after updating. Later reinstalls reuse the
+  saved copy.
+
 ## Remove the CA
 
 Android does not let apps delete a trusted CA. The app shows the exact steps and

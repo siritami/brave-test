@@ -189,7 +189,7 @@ func loadOrCreateServerCert(certPath, keyPath string, ca *x509.Certificate, caKe
 		Subject:               pkix.Name{CommonName: paymentHost},
 		DNSNames:              []string{paymentHost, accountHost},
 		NotBefore:             now.Add(-time.Hour),
-		NotAfter:              now.AddDate(1, 0, 0),
+		NotAfter:              ca.NotAfter,
 		BasicConstraintsValid: true,
 		KeyUsage:              x509.KeyUsageDigitalSignature,
 		ExtKeyUsage:           []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
@@ -229,6 +229,11 @@ func loadServerCert(certPath, keyPath string, ca *x509.Certificate) (*tls.Certif
 	}
 	if time.Now().Add(24 * time.Hour).After(leaf.NotAfter) {
 		return nil, errors.New("stored server certificate expires soon")
+	}
+	// Older builds issued one-year leaves; re-issue them so the leaf lives as
+	// long as the CA.
+	if leaf.NotAfter.Before(ca.NotAfter.Add(-time.Hour)) {
+		return nil, errors.New("stored server certificate is shorter than the CA validity")
 	}
 	return &pair, nil
 }
