@@ -1,13 +1,15 @@
-# Brave Origin Proxy — Android
+# TuiBrave — Android
 
 On-device port of `brave-origin-proxy`. The app runs the proxy inside Android,
 exposes a VPN on/off switch, and installs the local CA needed to terminate TLS
-for Brave's Origin endpoints.
+for Brave's Origin endpoints. The same proxy core also powers the Windows
+build in `../windows`.
 
 ## How it works
 
-- `go/mobile` builds the proxy core as a gomobile AAR. It serves an HTTP forward
-  proxy and a SOCKS5 proxy on random loopback ports.
+- The shared Go module in `../go/mobile` builds the proxy core as a gomobile
+  AAR. It serves an HTTP forward proxy and a SOCKS5 proxy on random loopback
+  ports.
 - `ProxyVpnService` establishes a full-tunnel `VpnService` and hands the TUN
   file descriptor to `tun2socks` (gVisor netstack), which forwards TCP and UDP
   to the local SOCKS5 listener.
@@ -28,18 +30,19 @@ use the regular network instead of looping back into the tunnel.
 ## Project layout
 
 ```
+go/                     shared Go module (proxy core + gomobile entry points)
+  mobile/               proxy core, certificates, interception
 android/
-  app/                    Kotlin UI, VpnService, certificate helpers
-  go/mobile/              proxy core + gomobile entry points
-  go/go.mod               Go module (tun2socks + gVisor)
-  gradle/ gradlew         Gradle 8.14.3 wrapper
-.github/workflows/android-debug.yml
+  app/                  Kotlin UI, VpnService, certificate helpers
+  gradle/ gradlew       Gradle 8.14.3 wrapper
+windows/                Win32 desktop app (same proxy core, system proxy)
+.github/workflows/      android-debug.yml, windows-build.yml
 ```
 
 ## Build with GitHub Actions
 
 The workflow `.github/workflows/android-debug.yml` runs on pushes that touch
-`android/**`, on pull requests, and manually (`workflow_dispatch`).
+`android/**` or `go/**`, on pull requests, and manually (`workflow_dispatch`).
 
 It installs JDK 17, Go, the Android SDK (platforms 24 and 35), and NDK
 27.2.12479018, builds the gomobile AAR, runs `:app:assembleDebug`, verifies the
@@ -61,14 +64,14 @@ Requirements: Go 1.26+, JDK 17, Android SDK platforms 24 and 35, NDK
 27.2.12479018.
 
 ```powershell
-cd android\go
+cd go
 go test ./...
 $mobile = go list -m -f '{{.Version}}' golang.org/x/mobile
 go install "golang.org/x/mobile/cmd/gomobile@$mobile"
 go install "golang.org/x/mobile/cmd/gobind@$mobile"
 gomobile init
-gomobile bind -target=android/arm64,android/amd64 -androidapi 24 -o ..\app\libs\proxy.aar .\mobile
-cd ..
+gomobile bind -target=android/arm64,android/amd64 -androidapi 24 -o ..\android\app\libs\proxy.aar .\mobile
+cd ..\android
 .\gradlew :app:assembleDebug
 ```
 

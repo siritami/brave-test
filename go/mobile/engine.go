@@ -1,6 +1,7 @@
-// Package mobile is the gomobile entry point for the Android port of
-// brave-origin-proxy. It serves an HTTP forward proxy and a SOCKS5 proxy on
-// loopback and can attach the Android VPN interface to the SOCKS5 listener.
+// Package mobile is the shared proxy core used by the Android and Windows
+// builds of TuiBrave. It serves an HTTP forward proxy and a SOCKS5 proxy on
+// loopback; the Android build additionally attaches the VPN interface to the
+// SOCKS5 listener (see tunnel.go).
 package mobile
 
 import (

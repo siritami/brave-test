@@ -46,7 +46,7 @@ android {
 }
 
 dependencies {
-    // Built by gomobile from ../go/mobile before Gradle runs.
+    // Built by gomobile from ../../go/mobile before Gradle runs.
     implementation(files("libs/proxy.aar"))
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")

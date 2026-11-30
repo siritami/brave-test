@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - "android/**"
+      - "go/**"
       - ".github/workflows/android-debug.yml"
   pull_request:
     paths:
       - "android/**"
+      - "go/**"
       - ".github/workflows/android-debug.yml"
   workflow_dispatch:
 
@@ -38,7 +40,11 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: ${{ env.GO_VERSION }}
-          cache-dependency-path: android/go/go.sum
+          cache-dependency-path: go/go.sum
+
+      - name: Test proxy core
+        working-directory: go
+        run: go test ./...
 
       # Do not use android-actions/setup-android@v3: it still installs the
       # removed "tools" package and fails on current SDK repositories.
@@ -70,7 +76,7 @@ jobs:
           done
 
       - name: Install gomobile
-        working-directory: android/go
+        working-directory: go
         run: |
           MOBILE_VERSION="$(go list -m -f '{{.Version}}' golang.org/x/mobile)"
           go install "golang.org/x/mobile/cmd/gomobile@${MOBILE_VERSION}"
@@ -78,16 +84,16 @@ jobs:
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - name: Build gomobile AAR
-        working-directory: android/go
+        working-directory: go
         run: |
           # gomobile has no -ndk flag; it reads ANDROID_NDK_HOME.
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION"
           gomobile init
-          mkdir -p ../app/libs
+          mkdir -p ../android/app/libs
           gomobile bind \
             -target=android/arm64,android/amd64 \
             -androidapi 24 \
-            -o ../app/libs/proxy.aar \
+            -o ../android/app/libs/proxy.aar \
             ./mobile
 
       - name: Set up Gradle

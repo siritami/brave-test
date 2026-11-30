@@ -1,4 +1,4 @@
-module brave-origin-proxy/android
+module brave-origin-proxy
 
 go 1.26.0
 
