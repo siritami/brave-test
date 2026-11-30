@@ -131,7 +131,6 @@ func (a *app) paint(dc uintptr, w, h int32) {
 	g := newGfx(dc)
 	if g != nil {
 		g.fillRect(0, 0, w, h, colBg)
-		g.fillRound(L.logo.left, L.logo.top, L.logo.width(), L.logo.height(), dp(12), colAccent)
 		for _, c := range []rect{L.purchase, L.proxy, L.cert, L.logCard} {
 			g.fillRoundBorder(c.left, c.top, c.width(), c.height(), dp(14), colCard, colBorder)
 		}
@@ -165,7 +164,7 @@ func (a *app) paint(dc uintptr, w, h int32) {
 	}
 
 	// Header
-	drawText(dc, "TB", L.logo, fontBadge, colOnAccent, dtCenter|dtVCenter|dtSingleLine)
+	a.drawLogo(dc, L.logo)
 	drawText(dc, "TuiBrave", L.title, fontTitle, colText, dtLeft|dtVCenter|dtSingleLine|dtNoprefix)
 	drawText(dc, "On-device purchase proxy for Brave Origin", L.subtitle, fontSubtitle, colMuted, dtLeft|dtVCenter|dtSingleLine|dtNoprefix)
 	a.drawCaptionGlyphs(dc, L)

@@ -261,6 +261,7 @@ func main() {
 		return
 	}
 	applyTheme(systemDark())
+	initLogo()
 
 	gDpi = systemDpi()
 	curArrow, _, _ = pLoadCursor.Call(0, idcArrow)
@@ -272,13 +273,21 @@ func main() {
 
 	className := utf16ptr("TuiBraveWindow")
 	inst, _, _ := pGetModule.Call(0)
+	bigW, _, _ := pGetSystemMetrics.Call(smCXIcon)
+	bigH, _, _ := pGetSystemMetrics.Call(smCYIcon)
+	smW, _, _ := pGetSystemMetrics.Call(smCXSmIcon)
+	smH, _, _ := pGetSystemMetrics.Call(smCYSmIcon)
+	hIcon := loadAppIcon(inst, int32(bigW), int32(bigH))
+	hIconSm := loadAppIcon(inst, int32(smW), int32(smH))
 	wc := wndClassEx{
 		cbSize:        uint32(unsafe.Sizeof(wndClassEx{})),
 		style:         csHRedraw | csVRedraw,
 		lpfnWndProc:   windows.NewCallback(wndProc),
 		hInstance:     inst,
+		hIcon:         hIcon,
 		hCursor:       curArrow,
 		lpszClassName: className,
+		hIconSm:       hIconSm,
 	}
 	if atom, _, err := pRegisterClassEx.Call(uintptr(unsafe.Pointer(&wc))); atom == 0 {
 		messageBox(0, "Could not register the window class: "+err.Error(), "TuiBrave", mbOK|mbIconError)
@@ -317,6 +326,12 @@ func main() {
 		return
 	}
 	a.hwnd = hwnd
+	if hIcon != 0 {
+		pSendMessage.Call(hwnd, wmSetIcon, iconBig, hIcon)
+	}
+	if hIconSm != 0 {
+		pSendMessage.Call(hwnd, wmSetIcon, iconSmall, hIconSm)
+	}
 
 	rebuildFonts(getDpi(hwnd))
 	corner := int32(dwmcpRound)

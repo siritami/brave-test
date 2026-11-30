@@ -20,8 +20,9 @@ type gdiplusStartupInput struct {
 var gdiplusToken uintptr
 
 const (
-	smoothingAntiAlias = 4
-	fillModeWinding    = 1
+	smoothingAntiAlias   = 4
+	fillModeWinding      = 1
+	pixelFormat32bppARGB = 0x0026200A
 )
 
 func initGDIPlus() bool {
@@ -149,4 +150,28 @@ func (g *gfx) fillCircle(cx, cy, r int32, color uint32) {
 	d := r * 2
 	pGdipFillEllipseI.Call(g.h, b, uintptr(cx-r), uintptr(cy-r), uintptr(d), uintptr(d))
 	pGdipDeleteBrush.Call(b)
+}
+
+// drawImage blits a BGRA buffer (stride = width*4) scaled into a rounded rect.
+func (g *gfx) drawImage(pixels []byte, srcW, srcH, x, y, w, h, radius int32) {
+	if g == nil || g.h == 0 || len(pixels) == 0 || srcW <= 0 || srcH <= 0 {
+		return
+	}
+	var bmp uintptr
+	status, _, _ := pGdipCreateBitmapScan.Call(
+		uintptr(srcW), uintptr(srcH), uintptr(srcW*4),
+		pixelFormat32bppARGB, uintptr(unsafe.Pointer(&pixels[0])), uintptr(unsafe.Pointer(&bmp)))
+	if status != 0 || bmp == 0 {
+		return
+	}
+	p := g.roundPath(x, y, w, h, radius)
+	if p != 0 {
+		pGdipSetClipPath.Call(g.h, p, 0) // CombineModeReplace
+	}
+	pGdipDrawImageRectI.Call(g.h, bmp, uintptr(x), uintptr(y), uintptr(w), uintptr(h))
+	if p != 0 {
+		pGdipResetClip.Call(g.h)
+		pGdipDeletePath.Call(p)
+	}
+	pGdipDisposeImage.Call(bmp)
 }

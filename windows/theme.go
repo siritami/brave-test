@@ -121,7 +121,6 @@ var (
 	fontSmall    uintptr
 	fontMono     uintptr
 	fontButton   uintptr
-	fontBadge    uintptr
 )
 
 func makeFont(px int32, weight int32, face string) uintptr {
@@ -135,7 +134,7 @@ func makeFont(px int32, weight int32, face string) uintptr {
 
 func rebuildFonts(dpi int32) {
 	gDpi = dpi
-	for _, f := range []*uintptr{&fontTitle, &fontSubtitle, &fontSection, &fontBody, &fontSmall, &fontMono, &fontButton, &fontBadge} {
+	for _, f := range []*uintptr{&fontTitle, &fontSubtitle, &fontSection, &fontBody, &fontSmall, &fontMono, &fontButton} {
 		if *f != 0 {
 			pDeleteObject.Call(*f)
 			*f = 0
@@ -148,11 +147,10 @@ func rebuildFonts(dpi int32) {
 	fontSmall = makeFont(dp(12), 400, "Segoe UI")
 	fontMono = makeFont(dp(11), 400, "Consolas")
 	fontButton = makeFont(dp(13), 600, "Segoe UI")
-	fontBadge = makeFont(dp(16), 700, "Segoe UI")
 }
 
 func destroyFonts() {
-	for _, f := range []*uintptr{&fontTitle, &fontSubtitle, &fontSection, &fontBody, &fontSmall, &fontMono, &fontButton, &fontBadge} {
+	for _, f := range []*uintptr{&fontTitle, &fontSubtitle, &fontSection, &fontBody, &fontSmall, &fontMono, &fontButton} {
 		if *f != 0 {
 			pDeleteObject.Call(*f)
 			*f = 0

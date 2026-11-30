@@ -19,10 +19,23 @@ windows/
   winapi.go      Win32 syscalls and structs
   certstore.go   per-user Root store install/remove
   sysproxy.go    HKCU system proxy + WinINET refresh
+  logo.go        embedded header logo (logo.png)
+  app.ico        multi-size app/taskbar icon
+  rsrc.syso      compiled icon resource (amd64) linked into the exe
 ```
 
 Only integer GDI+ entry points are used: the `REAL` variants pass floats in XMM
 registers on amd64, which `syscall.SyscallN` cannot set.
+
+## Icon
+
+`rsrc.syso` embeds `app.ico` (16–256 px) into the executable, so Explorer,
+the taskbar and Alt+Tab show the TuiBrave icon. The same icon is loaded at
+runtime with `LoadImageW` and installed on the window (`WM_SETICON`), and
+`logo.png` is embedded by `logo.go` and drawn as the in-app header logo.
+
+`rsrc.syso` is an amd64 COFF object — rebuild it if you ever target another
+architecture.
 
 ## Theme
 

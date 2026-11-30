@@ -61,6 +61,7 @@ var (
 	pSendMessage        = user32.NewProc("SendMessageW")
 	pGetWindowRect      = user32.NewProc("GetWindowRect")
 	pSystemParameters   = user32.NewProc("SystemParametersInfoW")
+	pLoadImage          = user32.NewProc("LoadImageW")
 
 	pCreateCompatibleDC     = gdi32.NewProc("CreateCompatibleDC")
 	pCreateCompatibleBitmap = gdi32.NewProc("CreateCompatibleBitmap")
@@ -102,6 +103,11 @@ var (
 	pGdipFillPath         = gdiplus.NewProc("GdipFillPath")
 	pGdipFillEllipseI     = gdiplus.NewProc("GdipFillEllipseI")
 	pGdipFillRectangleI   = gdiplus.NewProc("GdipFillRectangleI")
+	pGdipCreateBitmapScan = gdiplus.NewProc("GdipCreateBitmapFromScan0")
+	pGdipDisposeImage     = gdiplus.NewProc("GdipDisposeImage")
+	pGdipDrawImageRectI   = gdiplus.NewProc("GdipDrawImageRectI")
+	pGdipSetClipPath      = gdiplus.NewProc("GdipSetClipPath")
+	pGdipResetClip        = gdiplus.NewProc("GdipResetClip")
 
 	pCertOpenStore   = crypt32.NewProc("CertOpenStore")
 	pCertAddEncoded  = crypt32.NewProc("CertAddEncodedCertificateToStore")
@@ -169,6 +175,18 @@ const (
 
 	smCXScreen = 0
 	smCYScreen = 1
+	smCXIcon   = 11
+	smCYIcon   = 12
+	smCXSmIcon = 49
+	smCYSmIcon = 50
+
+	imageIcon      = 1
+	lrDefaultColor = 0
+
+	wmSetIcon = 0x0080
+	wmGetIcon = 0x007F
+	iconSmall = 0
+	iconBig   = 1
 
 	idcArrow = 32512
 	idcIBeam = 32513
