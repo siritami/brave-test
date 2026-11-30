@@ -22,6 +22,9 @@ func TestServerCertificateMatchesCAValidity(t *testing.T) {
 	if !leaf.NotAfter.Equal(ca.NotAfter) {
 		t.Fatalf("leaf NotAfter = %v, want CA NotAfter %v", leaf.NotAfter, ca.NotAfter)
 	}
+	if ca.Subject.CommonName != caCommonName {
+		t.Fatalf("CA common name = %q, want %q", ca.Subject.CommonName, caCommonName)
+	}
 	if leaf.NotAfter.Sub(time.Now()) < 9*365*24*time.Hour {
 		t.Fatalf("leaf validity is shorter than nine years: %v", leaf.NotAfter)
 	}

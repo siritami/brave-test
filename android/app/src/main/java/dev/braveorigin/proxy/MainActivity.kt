@@ -4,7 +4,6 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
 import android.net.VpnService
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -19,7 +18,6 @@ import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dev.braveorigin.proxy.databinding.ActivityMainBinding
 import mobile.Mobile
-import java.io.File
 import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
@@ -115,10 +113,6 @@ class MainActivity : AppCompatActivity() {
         binding.saveCertButton.setOnClickListener { saveCertificate() }
         binding.removeCertButton.setOnClickListener { showRemoveCertificateDialog() }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            binding.certBackup.text = getString(R.string.cert_backup, CaBundle.location())
-        }
-
         refreshCertificate()
     }
 
@@ -168,21 +162,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshCertificate() {
         io.execute {
-            val pki = File(filesDir, "pki")
-            val hadCa = File(pki, "ca.crt").exists() && File(pki, "ca.key").exists()
-            if (!hadCa) {
-                CaBundle.restoreIfNeeded(this, filesDir)
-            }
             val der = try {
                 Mobile.certificateDER(filesDir.absolutePath)
             } catch (t: Throwable) {
                 null
             }
-            if (der != null && (!hadCa || !CaBundle.exists(this))) {
-                // Keep a copy that survives uninstall/reinstall.
-                CaBundle.save(this, filesDir)
-            }
-            val backup = CaBundle.exists(this)
             val fingerprint = try {
                 Mobile.certificateFingerprint(filesDir.absolutePath)
             } catch (t: Throwable) {
@@ -206,7 +190,6 @@ class MainActivity : AppCompatActivity() {
                 binding.installCertButton.isEnabled = der != null
                 binding.saveCertButton.isEnabled = der != null
                 binding.removeCertButton.isEnabled = der != null
-                binding.certBackup.visibility = if (backup) View.VISIBLE else View.GONE
             }
         }
     }

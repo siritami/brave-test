@@ -94,39 +94,26 @@ The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 The certificate card shows the CA's display name, expiry date, SHA-256
 fingerprint, and whether the exact CA is present in Android's trusted
-credential store. The name shown is the certificate's `CN`
-(`Brave Origin local proxy CA`) — the same name Android lists under
-**Trusted credentials → User**.
+credential store. The name shown is the certificate's `CN` (`TuiBrave`) — the
+same name Android lists under **Trusted credentials → User**.
 
 Both the CA and the leaf certificate issued for the intercepted hosts are
 valid for ten years (the leaf never outlives the CA).
 
-## Reinstall and the saved CA copy
+## Reinstall
 
-Android deletes app-private files on uninstall, so a fresh install would
-otherwise generate a new CA and break the certificate you already trusted.
+Android deletes app-private files on uninstall. A fresh install therefore
+generates a new CA named **TuiBrave**, and the previously trusted CA no longer
+matches the proxy's certificates.
 
-On Android 10+ the app writes a copy of the CA (certificate + private key) to:
+After a reinstall:
 
-```
-Download/BraveOriginProxy/brave-origin-proxy-ca.p12
-```
+1. Remove the old **TuiBrave** entry from **Trusted credentials → User**
+   (the old and the new entry share the same name; compare the SHA-256
+   fingerprint shown in the app).
+2. Tap **Install certificate** to trust the new CA.
 
-The file is a PKCS#12 bundle with the fixed password
-`brave-origin-proxy-ca`. On the first launch after a reinstall the app imports
-it back into private storage and re-issues the leaf, so the CA that is already
-installed in **Trusted credentials → User** keeps working.
-
-Notes:
-
-- The saved copy contains the CA private key. It is a convenience copy, not a
-  security boundary. Delete it when you no longer need the proxy.
-- The app recreates the copy on launch if it is missing.
-- API 28 and older have no permission-free Downloads access; the saved copy is
-  not used there.
-- If you already trusted a CA from a build that did not create this copy, you
-  must install the CA once more after updating. Later reinstalls reuse the
-  saved copy.
+The CA private key is never written outside the app's private storage.
 
 ## Remove the CA
 
@@ -137,10 +124,10 @@ opens the credential screen for you:
 2. Tap **Open credential settings**. On AOSP this opens
    **Settings → Security → Encryption & credentials → Trusted credentials →
    User** directly; OEM builds may land on the Security dashboard instead.
-3. Tap **Brave Origin local proxy CA**, then **Remove** / **Uninstall**.
+3. Tap **TuiBrave**, then **Remove** / **Uninstall**.
 
 Manual path: **Settings → Security → Encryption & credentials → Trusted
-credentials → User → Brave Origin local proxy CA → Remove**.
+credentials → User → TuiBrave → Remove**.
 
 The card refreshes when you return to the app and switches back to
 "Not installed" once the CA is gone. Remove the CA when you no longer need the

@@ -21,8 +21,9 @@ import (
 )
 
 const (
-	paymentHost = "payment.rewards.brave.com"
-	accountHost = "account.brave.com"
+	paymentHost  = "payment.rewards.brave.com"
+	accountHost  = "account.brave.com"
+	caCommonName = "TuiBrave"
 )
 
 // certMu serialises certificate generation so the UI and the VPN service can
@@ -115,7 +116,7 @@ func loadOrCreateCA(certPath, keyPath string) (*x509.Certificate, *rsa.PrivateKe
 	now := time.Now()
 	template := &x509.Certificate{
 		SerialNumber:          serial,
-		Subject:               pkix.Name{CommonName: "Brave Origin local proxy CA", Organization: []string{"Brave Origin Proxy"}},
+		Subject:               pkix.Name{CommonName: caCommonName, Organization: []string{caCommonName}},
 		NotBefore:             now.Add(-time.Hour),
 		NotAfter:              now.AddDate(10, 0, 0),
 		IsCA:                  true,
@@ -156,6 +157,9 @@ func loadCA(certPath, keyPath string) (*x509.Certificate, *rsa.PrivateKey, error
 	}
 	if !ca.IsCA || ca.KeyUsage&x509.KeyUsageCertSign == 0 {
 		return nil, nil, errors.New("stored certificate is not a signing CA")
+	}
+	if ca.Subject.CommonName != caCommonName {
+		return nil, nil, errors.New("stored CA has a different name")
 	}
 	now := time.Now()
 	if now.Before(ca.NotBefore) || now.Add(24*time.Hour).After(ca.NotAfter) {

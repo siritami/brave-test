@@ -48,8 +48,6 @@ class ProxyVpnService : VpnService() {
             var engine: Engine? = null
             var rawFd = -1
             try {
-                // Reuse the CA saved in Downloads after a reinstall.
-                CaBundle.restoreIfNeeded(applicationContext, filesDir)
                 val started = Mobile.start(filesDir.absolutePath, orderId, mobileWeb, false)
                 engine = started
                 val builder = Builder()
