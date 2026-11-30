@@ -106,6 +106,13 @@ same name Android lists under **Trusted credentials → User**.
 Both the CA and the leaf certificate issued for the intercepted hosts are
 valid for ten years (the leaf never outlives the CA).
 
+## Theme
+
+The UI uses `Theme.Material3.DayNight.NoActionBar` and every colour comes from
+theme attributes (no hard-coded colours in the layout), so it follows the
+system Light/Dark setting, including a live switch while the app is open
+(AppCompat recreates the activity).
+
 ## Reinstall
 
 Android deletes app-private files on uninstall. A fresh install therefore

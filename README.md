@@ -21,6 +21,7 @@ windows/       Windows desktop app (system proxy, per-user Root store)
 | CA store | User trusted credentials | Current-user Trusted Root |
 | Install/remove | KeyChain intent + manual fallback | CryptoAPI, no admin prompt |
 | Branding | `TuiBrave` | `TuiBrave` |
+| Theme | Material3 DayNight (system) | Windows app mode (system) |
 
 ## CI
 

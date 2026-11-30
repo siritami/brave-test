@@ -24,6 +24,14 @@ windows/
 Only integer GDI+ entry points are used: the `REAL` variants pass floats in XMM
 registers on amd64, which `syscall.SyscallN` cannot set.
 
+## Theme
+
+The window follows the Windows app theme
+(**Settings → Personalization → Colors → Choose your default app mode**).
+Switching Light/Dark applies immediately — the app re-reads
+`AppsUseLightTheme` on `WM_SETTINGCHANGE` / `WM_THEMECHANGED`, no restart
+needed.
+
 ## Build with GitHub Actions
 
 `.github/workflows/windows-build.yml` runs on pushes touching `windows/**` or

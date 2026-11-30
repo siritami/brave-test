@@ -153,7 +153,7 @@ func (a *app) paint(dc uintptr, w, h int32) {
 		if on {
 			kx = L.sw.right - kr - dp(4)
 		}
-		g.fillCircle(kx, (L.sw.top+L.sw.bottom)/2, kr, colText)
+		g.fillCircle(kx, (L.sw.top+L.sw.bottom)/2, kr, colKnob)
 
 		a.drawButton(g, L.install, true)
 		a.drawButton(g, L.remove, false)
@@ -165,7 +165,7 @@ func (a *app) paint(dc uintptr, w, h int32) {
 	}
 
 	// Header
-	drawText(dc, "TB", L.logo, fontBadge, colBg, dtCenter|dtVCenter|dtSingleLine)
+	drawText(dc, "TB", L.logo, fontBadge, colOnAccent, dtCenter|dtVCenter|dtSingleLine)
 	drawText(dc, "TuiBrave", L.title, fontTitle, colText, dtLeft|dtVCenter|dtSingleLine|dtNoprefix)
 	drawText(dc, "On-device purchase proxy for Brave Origin", L.subtitle, fontSubtitle, colMuted, dtLeft|dtVCenter|dtSingleLine|dtNoprefix)
 	a.drawCaptionGlyphs(dc, L)
@@ -226,7 +226,7 @@ func (a *app) paint(dc uintptr, w, h int32) {
 	drawText(dc, certHint, rect{L.cert.left + dp(16), y + dp(2), L.cert.right - dp(16), y + dp(20)},
 		fontSmall, certHintCol, dtLeft|dtVCenter|dtSingleLine|dtNoprefix)
 
-	drawText(dc, "Install certificate", L.install, fontButton, colBg, dtCenter|dtVCenter|dtSingleLine)
+	drawText(dc, "Install certificate", L.install, fontButton, colOnAccent, dtCenter|dtVCenter|dtSingleLine)
 	drawText(dc, "Remove certificate…", L.remove, fontButton, colText, dtCenter|dtVCenter|dtSingleLine)
 
 	a.drawSection(dc, L.logCard, "LOG")
@@ -250,7 +250,7 @@ func (a *app) drawButton(g *gfx, r rect, primary bool) {
 		bg = colAccent
 		border = colAccent
 		if hover {
-			bg = argb(0xFF, 0x5A, 0xE6, 0xCD)
+			bg = colAccentHover
 		}
 	} else if hover {
 		bg = colBtnHover
@@ -258,7 +258,7 @@ func (a *app) drawButton(g *gfx, r rect, primary bool) {
 	if a.pressed == id {
 		bg = colAccentDim
 		if primary {
-			bg = argb(0xFF, 0x2C, 0xB8, 0xA0)
+			bg = colAccentPress
 		}
 	}
 	g.fillRoundBorder(r.left, r.top, r.width(), r.height(), dp(10), bg, border)
@@ -303,7 +303,7 @@ func (a *app) drawCaptionGlyphs(dc uintptr, L layout) {
 
 	col = colMuted
 	if a.hover == hitClose || a.pressed == hitClose {
-		col = colText
+		col = colOnAccent
 	}
 	cx = (L.closeBtn.left + L.closeBtn.right) / 2
 	cy = (L.closeBtn.top + L.closeBtn.bottom) / 2

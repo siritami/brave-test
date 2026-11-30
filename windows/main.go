@@ -118,6 +118,13 @@ func wndProc(hwnd uintptr, msg uint32, wp, lp uintptr) (result uintptr) {
 		}
 		return 0
 
+	case wmSettingChange, wmThemeChanged:
+		if dark := systemDark(); dark != gDark {
+			applyTheme(dark)
+			a.invalidate()
+		}
+		return 0
+
 	case wmSize:
 		a.invalidate()
 		return 0
@@ -253,6 +260,7 @@ func main() {
 		messageBox(0, "GDI+ could not be initialised.", "TuiBrave", mbOK|mbIconError)
 		return
 	}
+	applyTheme(systemDark())
 
 	gDpi = systemDpi()
 	curArrow, _, _ = pLoadCursor.Call(0, idcArrow)

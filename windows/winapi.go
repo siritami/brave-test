@@ -133,6 +133,8 @@ const (
 	wmPaint           = 0x000F
 	wmClose           = 0x0010
 	wmEraseBkgnd      = 0x0014
+	wmSettingChange   = 0x001A
+	wmThemeChanged    = 0x0318
 	wmGetMinMaxInfo   = 0x0024
 	wmKeyDown         = 0x0100
 	wmChar            = 0x0102
