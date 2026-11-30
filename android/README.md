@@ -89,11 +89,32 @@ The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
 4. Open `https://account.brave.com/?intent=recover&product=origin` in Brave and
    tap **Restore**. The proxy log should show the synthetic order, receipt, and
    credential responses.
-5. Turn the VPN off and remove the CA from trusted credentials when you are
-   done.
+5. Turn the VPN off when you are done. The CA stays installed until you
+   remove it (see below).
 
-The certificate card shows the CA's SHA-256 fingerprint and whether the exact CA
-is present in Android's trusted credential store.
+The certificate card shows the CA's display name, expiry date, SHA-256
+fingerprint, and whether the exact CA is present in Android's trusted
+credential store. The name shown is the certificate's `CN`
+(`Brave Origin local proxy CA`) — the same name Android lists under
+**Trusted credentials → User**.
+
+## Remove the CA
+
+Android does not let apps delete a trusted CA. The app shows the exact steps and
+opens the credential screen for you:
+
+1. Tap **Remove certificate…** in the certificate card.
+2. Tap **Open credential settings**. On AOSP this opens
+   **Settings → Security → Encryption & credentials → Trusted credentials →
+   User** directly; OEM builds may land on the Security dashboard instead.
+3. Tap **Brave Origin local proxy CA**, then **Remove** / **Uninstall**.
+
+Manual path: **Settings → Security → Encryption & credentials → Trusted
+credentials → User → Brave Origin local proxy CA → Remove**.
+
+The card refreshes when you return to the app and switches back to
+"Not installed" once the CA is gone. Remove the CA when you no longer need the
+local proxy; Brave will reject the proxy's certificates afterwards.
 
 ## Caveats
 

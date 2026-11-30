@@ -29,6 +29,7 @@ class MainActivity : AppCompatActivity() {
 
     private var pendingOrderId: String? = null
     private var caDer: ByteArray? = null
+    private var caName: String? = null
     private var syncingSwitch = false
     private var lastSeq = -1
 
@@ -110,6 +111,7 @@ class MainActivity : AppCompatActivity() {
 
         binding.installCertButton.setOnClickListener { installCertificate() }
         binding.saveCertButton.setOnClickListener { saveCertificate() }
+        binding.removeCertButton.setOnClickListener { showRemoveCertificateDialog() }
 
         refreshCertificate()
     }
@@ -171,8 +173,10 @@ class MainActivity : AppCompatActivity() {
                 null
             }
             val installed = der != null && Certificates.isInstalled(der)
+            val description = der?.let { Certificates.describe(it) }
             runOnUiThread {
                 caDer = der
+                caName = description?.commonName
                 binding.certStatus.setText(
                     when {
                         der == null -> R.string.cert_failed
@@ -180,9 +184,12 @@ class MainActivity : AppCompatActivity() {
                         else -> R.string.cert_not_installed
                     }
                 )
+                binding.certName.text = description?.let { getString(R.string.cert_name, it.commonName) }.orEmpty()
+                binding.certExpiry.text = description?.let { getString(R.string.cert_expires, it.expires) }.orEmpty()
                 binding.certFingerprint.text = fingerprint?.let { getString(R.string.cert_fingerprint, it) }.orEmpty()
                 binding.installCertButton.isEnabled = der != null
                 binding.saveCertButton.isEnabled = der != null
+                binding.removeCertButton.isEnabled = der != null
             }
         }
     }
@@ -233,6 +240,37 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton(R.string.open_security_settings) { _, _ -> openSecuritySettings() }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    private fun showRemoveCertificateDialog() {
+        val name = caName ?: getString(R.string.ca_name)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.cert_remove_title)
+            .setMessage(getString(R.string.cert_remove_message, name))
+            .setPositiveButton(R.string.cert_remove_open_settings) { _, _ -> openCredentialSettings() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun openCredentialSettings() {
+        // com.android.settings.TRUSTED_CREDENTIALS_USER opens the User tab of
+        // Trusted credentials on AOSP; OEM builds fall back to the security
+        // dashboard.
+        val candidates = listOf(
+            Intent("com.android.settings.TRUSTED_CREDENTIALS_USER").addCategory(Intent.CATEGORY_DEFAULT),
+            Intent("com.android.settings.TRUSTED_CREDENTIALS").addCategory(Intent.CATEGORY_DEFAULT),
+            Intent(Settings.ACTION_SECURITY_SETTINGS),
+            Intent(Settings.ACTION_SETTINGS),
+        )
+        for (intent in candidates) {
+            try {
+                startActivity(intent)
+                return
+            } catch (t: Throwable) {
+                // Try the next candidate.
+            }
+        }
+        toast(getString(R.string.cert_remove_unavailable))
     }
 
     private fun openSecuritySettings() {

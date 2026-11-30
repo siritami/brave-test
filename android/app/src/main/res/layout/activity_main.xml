@@ -120,6 +120,20 @@
                     android:textAppearance="?attr/textAppearanceBodySmall" />
 
                 <TextView
+                    android:id="@+id/certName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textIsSelectable="true"
+                    android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+                <TextView
+                    android:id="@+id/certExpiry"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceBodySmall" />
+
+                <TextView
                     android:id="@+id/certFingerprint"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -149,6 +163,21 @@
                         android:layout_marginStart="8dp"
                         android:text="@string/save_cert" />
                 </LinearLayout>
+
+                <Button
+                    android:id="@+id/removeCertButton"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/cert_remove" />
+
+                <TextView
+                    android:id="@+id/certRemoveHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/cert_remove_hint"
+                    android:textAppearance="?attr/textAppearanceBodySmall" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
