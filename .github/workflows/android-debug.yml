@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 45
     env:
       ANDROID_NDK_VERSION: "27.2.12479018"
+      ANDROID_CMDLINE_TOOLS: "16111833"
       GO_VERSION: "1.27.x"
 
     steps:
@@ -39,20 +40,33 @@ jobs:
           go-version: ${{ env.GO_VERSION }}
           cache-dependency-path: android/go/go.sum
 
+      # Do not use android-actions/setup-android@v3: it still installs the
+      # removed "tools" package and fails on current SDK repositories.
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          SDK_ROOT="$RUNNER_TEMP/android-sdk"
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/cmdline-tools.zip" \
+            "https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_CMDLINE_TOOLS}_latest.zip"
+          unzip -q "$RUNNER_TEMP/cmdline-tools.zip" -d "$SDK_ROOT/cmdline-tools"
+          mv "$SDK_ROOT/cmdline-tools/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+          {
+            echo "ANDROID_HOME=$SDK_ROOT"
+            echo "ANDROID_SDK_ROOT=$SDK_ROOT"
+          } >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
 
       - name: Install Android SDK packages
         run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
           # Install one package per invocation: recent cmdline-tools wrap
           # sdkmanager in the new Android CLI, which handles a single package.
           for package in \
             "platforms;android-24" \
             "platforms;android-35" \
             "build-tools;35.0.0" \
-            "platform-tools" \
             "ndk;${ANDROID_NDK_VERSION}"; do
-            sdkmanager --install "$package"
+            sdkmanager --sdk_root="$ANDROID_HOME" --install "$package"
           done
 
       - name: Install gomobile
