@@ -1,4 +1,4 @@
-package dev.braveorigin.proxy
+package app.tuibrave
 
 import android.content.Context
 import android.content.Intent
@@ -152,8 +152,8 @@ class ProxyVpnService : VpnService() {
         private const val TUN_IPV4 = "10.111.222.1"
         private const val TUN_IPV6 = "fd00:1:fd00:1:fd00:1:fd00:1"
 
-        const val ACTION_START = "dev.braveorigin.proxy.action.START"
-        const val ACTION_STOP = "dev.braveorigin.proxy.action.STOP"
+        const val ACTION_START = "app.tuibrave.action.START"
+        const val ACTION_STOP = "app.tuibrave.action.STOP"
         const val EXTRA_ORDER_ID = "order_id"
         const val EXTRA_MOBILE_WEB = "mobile_web"
 

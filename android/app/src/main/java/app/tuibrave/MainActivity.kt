@@ -1,4 +1,4 @@
-package dev.braveorigin.proxy
+package app.tuibrave
 
 import android.content.Intent
 import android.content.SharedPreferences
@@ -16,7 +16,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import dev.braveorigin.proxy.databinding.ActivityMainBinding
+import app.tuibrave.databinding.ActivityMainBinding
 import mobile.Mobile
 import java.util.concurrent.Executors
 

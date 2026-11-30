@@ -1,4 +1,4 @@
-package dev.braveorigin.proxy
+package app.tuibrave
 
 import java.io.ByteArrayInputStream
 import java.security.KeyStore

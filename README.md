@@ -1,10 +1,7 @@
 # TuiBrave
 
-On-device MITM proxy for Brave Origin, ported from `brave-origin-proxy` to
-Android and Windows. Both builds share one Go core: it answers Brave's Origin
-order / receipt / credential requests locally with the Purchase ID you enter,
-and terminates TLS only for `payment.rewards.brave.com` and
-`account.brave.com`.
+On-device MITM proxy for Brave Origin, it answers Brave's Origin
+order / receipt / credential requests locally with the Purchase ID you enter
 
 ```
 go/            shared Go module — proxy core, certificates, interception
@@ -38,10 +35,6 @@ Both workflows also trigger when `go/**` changes.
 2. Turn the proxy / VPN on.
 3. In Brave open **Settings → General → Brave Origin** and enter the same
    Purchase ID (default `TuiBrave-123`).
-4. Restore from `https://account.brave.com/?intent=recover&product=origin`.
 
 See [android/README.md](./android/README.md) and
 [windows/README.md](./windows/README.md) for details.
-
-The synthetic order and token are local test data; they do not grant a real
-purchase. Debug builds only — do not distribute.

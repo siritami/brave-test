@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "dev.braveorigin.proxy"
+    namespace = "app.tuibrave"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "dev.braveorigin.proxy"
+        applicationId = "app.tuibrave"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
