@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Brave Origin Proxy</string>
+    <string name="app_name">TuiBrave</string>
     <string name="subtitle">On-device purchase proxy for Brave Origin on Android.</string>
 
     <string name="order_id_label">Purchase ID</string>
